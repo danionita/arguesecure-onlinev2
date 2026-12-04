@@ -163,6 +163,8 @@ Compact by default: one line when collapsed, three at most when expanded.
 
 **The list column is capped at a reading measure.** The chart is a canvas and takes the whole window; the list does not. The cap is `max-w-4xl` on the `<ul role="tree">`, centred with `mx-auto`. It is a cap, not a width: narrow windows are unaffected, and because it sits on the zoomed element the measure grows with the type when someone zooms in. Print is unaffected: `print.css` resets zoom and fixes the type at 9pt.
 
+**Panels stay inside the viewport; rows move gently.** The "Add from template" and assistant suggestion panels under a card are indented 2rem and cap their lists at `50vh` with internal scrolling, so a long template or a long answer never lengthens the page. In the list view, a node added, removed or reordered fades and slides a few pixels over 150 ms (`tree-row-*` in `app.css`, a `TransitionGroup` per tier); `prefers-reduced-motion` removes the motion through the global rule (§11).
+
 **Line 1 — always visible:**
 `[expand] [type icon] Title [child count when collapsed] [value chips] [indicator icons] [actions]`
 

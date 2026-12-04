@@ -138,7 +138,7 @@ function itemState(item: TemplateNodeItem): TemplateItemState {
         <!-- Step 1: which template. -->
         <ul
             v-else-if="!chosenTemplate && templates"
-            class="mt-2 max-h-72 space-y-1 overflow-y-auto"
+            class="mt-2 max-h-[50vh] space-y-1 overflow-y-auto"
         >
             <li v-if="templates.length === 0" class="text-text-muted text-sm">
                 There are no templates yet.
@@ -176,7 +176,10 @@ function itemState(item: TemplateNodeItem): TemplateItemState {
             >
                 Nothing matches.
             </p>
-            <ul v-else class="mt-2 max-h-80 space-y-1.5 overflow-y-auto pr-1">
+            <ul
+                v-else
+                class="mt-2 max-h-[50vh] space-y-1.5 overflow-y-auto pr-1"
+            >
                 <li
                     v-for="item in visibleItems"
                     :key="item.uuid"

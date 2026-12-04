@@ -62,6 +62,10 @@ jobs:
     # Public repository only, like image.yml's Publish step: the private
     # repository never tags or publishes.
     if: github.repository == 'danionita/arguesecure-onlinev2' && github.ref == 'refs/heads/main' && inputs.repoint_tag == '' && inputs.notes_version == ''
+    # Tags, releases and the image build: behind the owner's `public-release`
+    # environment, restricted to `main` and `v*` tags. That gates only jobs that
+    # name it; see image.yml for what it does not stop.
+    environment: public-release
     permissions:
       contents: write
       actions: write
@@ -146,6 +150,7 @@ jobs:
     # the new commit with its current notes, and no image is rebuilt.
     if: github.repository == 'danionita/arguesecure-onlinev2' && github.ref == 'refs/heads/main' && inputs.repoint_tag != ''
     runs-on: ubuntu-latest
+    environment: public-release
     permissions:
       contents: write
     steps:
@@ -197,6 +202,7 @@ jobs:
     name: Set the notes of a tagged release
     if: github.repository == 'danionita/arguesecure-onlinev2' && github.ref == 'refs/heads/main' && inputs.notes_version != ''
     runs-on: ubuntu-latest
+    environment: public-release
     permissions:
       contents: write
     steps:

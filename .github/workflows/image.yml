@@ -46,6 +46,14 @@ jobs:
     if: github.repository == 'danionita/arguesecure-onlinev2'
     # The only job in this repository that writes anything, and only in the
     # Publish step, which runs in the public repository alone.
+    # The Publish step pushes to GHCR, so a run that can publish waits behind
+    # the `public-release` environment, which the owner restricts to `main` and
+    # `v*` tags. This gates only jobs that name the environment: a workflow
+    # pushed to another branch that leaves it out is not stopped by it, and
+    # the workflow token it receives is not environment-scoped. It is a guard
+    # against mistakes and a record, not a barrier to a leaked push credential.
+    # Pull requests build and boot only, so they use none.
+    environment: ${{ github.event_name != 'pull_request' && 'public-release' || null }}
     permissions:
       contents: read
       packages: write
