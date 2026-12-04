@@ -77,7 +77,7 @@ async function accept(suggestion: AssistantSuggestion, index: number) {
             yourself.
         </p>
 
-        <ul v-else class="mt-3 space-y-2">
+        <ul v-else class="mt-3 max-h-[50vh] space-y-2 overflow-y-auto pr-1">
             <li
                 v-for="(suggestion, index) in suggestions"
                 :key="index"

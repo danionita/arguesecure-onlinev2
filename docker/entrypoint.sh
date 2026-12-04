@@ -36,6 +36,27 @@ wait_for() {
 wait_for "${DB_HOST:-db}" "${DB_PORT:-3306}"
 wait_for "${REDIS_HOST:-redis}" "${REDIS_PORT:-6379}"
 
+# An open port is not a ready Redis: while it loads its dataset after a
+# restart it accepts connections and answers every command with -LOADING, and
+# a queue worker that starts then fails on its first command. Wait until PING
+# is no longer answered with LOADING (any other reply, including NOAUTH when a
+# password is set, means it is up).
+tries=0
+until php -r '
+    $s = @fsockopen(getenv("REDIS_HOST") ?: "redis", (int) (getenv("REDIS_PORT") ?: 6379), $e, $m, 3);
+    if (! $s) { exit(1); }
+    stream_set_timeout($s, 3);
+    fwrite($s, "PING\r\n");
+    exit(str_starts_with((string) fgets($s), "-LOADING") ? 1 : 0);
+' >/dev/null 2>&1; do
+    tries=$((tries + 1))
+    if [ "$tries" -ge 60 ]; then
+        echo "entrypoint: redis is still loading its dataset after 120 s" >&2
+        exit 1
+    fi
+    sleep 2
+done
+
 # Four containers (app, reverb, queue, scheduler) share this file over the
 # same bind mount and can start concurrently, so the file is written to a
 # unique temp path and swapped into place with a single atomic `mv` — only
