@@ -126,8 +126,14 @@ function childEdge(childUuid: string): AttackDefenceLink | undefined {
         <!-- Indent per level grew from `ml-2.5 pl-2.5` (10px) to
              `ml-4 pl-4` (16px) — the density complaint was partly
              that sibling levels read as one indistinct column. -->
-        <ul
+        <!-- Rows fade and slide a few pixels as nodes arrive, leave or are
+             reordered, so the content under them does not jump (the
+             `tree-row-*` classes in app.css; reduced motion is honoured by
+             the global rule there). -->
+        <TransitionGroup
             v-if="expanded && childUuids.length"
+            tag="ul"
+            name="tree-row"
             role="group"
             class="border-border-subtle ml-4 border-l pl-4"
         >
@@ -138,6 +144,6 @@ function childEdge(childUuid: string): AttackDefenceLink | undefined {
                 :ancestor-path="path"
                 :edge="childEdge(childUuid)"
             />
-        </ul>
+        </TransitionGroup>
     </li>
 </template>

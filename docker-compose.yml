@@ -40,6 +40,9 @@ services:
         - composer_auth
     restart: unless-stopped
     env_file: .env
+    # Runs artisan as the container's main process, which does not reap the
+    # children it leaves behind: `init` puts a minimal init (tini) at PID 1.
+    init: true
     command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
     # The image's HEALTHCHECK probes nginx on port 80, which only the app
     # service runs. Reverb serves websockets on 8080 instead, so check that
@@ -69,6 +72,9 @@ services:
         - composer_auth
     restart: unless-stopped
     env_file: .env
+    # Runs artisan as the container's main process, which does not reap the
+    # children it leaves behind: `init` puts a minimal init (tini) at PID 1.
+    init: true
     command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
     # A queue worker serves no port, so the image's nginx HEALTHCHECK can never
     # pass here and would report this container unhealthy forever. Liveness is
@@ -94,7 +100,13 @@ services:
         - composer_auth
     restart: unless-stopped
     env_file: .env
+    # Runs artisan as the container's main process, which does not reap the
+    # children it leaves behind: `init` puts a minimal init (tini) at PID 1.
+    init: true
     command: ["php", "artisan", "schedule:work"]
+    # schedule:work starts a short-lived child every minute; a cap turns a leak
+    # into a failed child in this container instead of an exhausted host.
+    pids_limit: 256
     # Serves no port either; same reasoning as the queue service above.
     healthcheck:
       disable: true
@@ -225,10 +237,14 @@ services:
     volumes:
       - ${DATA_PATH:-./data}/redis:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      # While it loads its dataset Redis answers PING with a LOADING error,
+      # and redis-cli can still exit 0, so the exit code alone says "healthy"
+      # too early. Require the PONG.
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 3s
       retries: 5
+      start_period: 30s
     networks: [arguesecure]
 
 networks:

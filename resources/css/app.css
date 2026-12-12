@@ -418,3 +418,20 @@
         }
     }
 }
+
+/* Tree rows (list view): a short fade and a few pixels of slide when a node is
+   added, removed or moved, so the rows below do not jump. Under
+   prefers-reduced-motion the global rule in @layer base shortens these to
+   nothing. */
+.tree-row-enter-active,
+.tree-row-leave-active,
+.tree-row-move {
+    transition:
+        opacity 150ms ease,
+        transform 150ms ease;
+}
+.tree-row-enter-from,
+.tree-row-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+}

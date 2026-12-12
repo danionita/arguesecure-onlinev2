@@ -34,7 +34,9 @@ const treeitemElement =
     /<li\b[^>]*\brole="treeitem"[^>]*>/s.exec(source)?.[0] ?? '';
 
 /** The `<ul role="group">` element — the indented child list for one tier. */
-const groupElement = /<ul\b[^>]*\brole="group"[^>]*>/s.exec(source)?.[0] ?? '';
+const groupElement =
+    /<(?:ul|TransitionGroup)\b[^>]*\brole="group"[^>]*>/s.exec(source)?.[0] ??
+    '';
 
 describe('the list row carries a specified vertical gap', () => {
     it('has a treeitem element to check at all', () => {
@@ -86,5 +88,22 @@ describe('the list indents one level with a specified offset', () => {
 describe('the list hands its card the child count', () => {
     it('passes the number of children, which the card shows while collapsed', () => {
         expect(source).toMatch(/:child-count="childUuids\.length"/);
+    });
+});
+
+describe('the list animates nodes arriving, leaving and moving', () => {
+    it('renders each tier as a named TransitionGroup', () => {
+        expect(groupElement).toMatch(/^<TransitionGroup\b/);
+        expect(groupElement).toMatch(/\bname="tree-row"/);
+    });
+
+    it('defines the enter, leave and move transitions, so the name is not a dead label', () => {
+        const css = readFileSync(
+            resolve(__dirname, '../../../resources/css/app.css'),
+            'utf8',
+        );
+        expect(css).toMatch(/\.tree-row-move\b/);
+        expect(css).toMatch(/\.tree-row-enter-from\b/);
+        expect(css).toMatch(/\.tree-row-leave-to\b/);
     });
 });

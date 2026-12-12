@@ -89,7 +89,7 @@ The downloaded `docker-compose.deploy.yml` is the same stack as `docker-compose.
 the `build:` keys, so a failed pull is an error and never a source build.
 
 `docker compose up` pulls `ghcr.io/danionita/arguesecure:latest`. Set
-`ARGUESECURE_VERSION` in `.env` to pin a release (`2.8.1`) or to follow a
+`ARGUESECURE_VERSION` in `.env` to pin a release (`2.8.2`) or to follow a
 minor line (`2.6`); then `docker compose pull && docker compose up -d`
 upgrades it. The images are public and need no login. Everything below, from
 the first start on, is the same either way.
@@ -384,7 +384,7 @@ running it.
 
 | Document | Covers |
 |---|---|
-| [`docs/RELEASE-2.8.1.md`](docs/RELEASE-2.8.1.md) | The latest release notes |
+| [`docs/RELEASE-2.8.2.md`](docs/RELEASE-2.8.2.md) | The latest release notes |
 | [`docs/specs/schema.md`](docs/specs/schema.md) | Database, models and authorization |
 | [`docs/specs/calculation-engine.md`](docs/specs/calculation-engine.md) | The quantification model (normative) |
 | [`docs/specs/ui.md`](docs/specs/ui.md) | The editor, the keyboard map and reports |

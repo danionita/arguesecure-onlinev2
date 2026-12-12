@@ -33,7 +33,7 @@ Redis serves the cache, the queue, the edit locks and broadcast authorization. S
 
 Only `app` runs migrations (§6). `app`, `reverb`, `queue` and `scheduler` mount the same `${DATA_PATH:-./data}/storage` volume, and all four `depends_on` `db` and `redis` being healthy.
 
-Health checks: `app` inherits the image's `HEALTHCHECK` (`wget` against `/up` every 30 s). `reverb` overrides it with a TCP probe of `127.0.0.1:8080`. `queue` and `scheduler` serve no port, so their health check is disabled; if the process exits the container exits and `restart: unless-stopped` restarts it. `db` uses `healthcheck.sh --connect --innodb_initialized`; `redis` uses `redis-cli ping`.
+Health checks: `app` inherits the image's `HEALTHCHECK` (`wget` against `/up` every 30 s). `reverb` overrides it with a TCP probe of `127.0.0.1:8080`. `queue` and `scheduler` serve no port, so their health check is disabled; if the process exits the container exits and `restart: unless-stopped` restarts it. `db` uses `healthcheck.sh --connect --innodb_initialized`; `redis` pipes `redis-cli ping` through `grep -q PONG`, because a Redis still loading its dataset answers PING with a LOADING error that redis-cli can exit 0 on. `reverb`, `queue` and `scheduler` run `artisan` as the container's main process, so each has `init: true` (a minimal init at PID 1 reaps finished children; without it `schedule:work` leaked one zombie per minute), and `scheduler` has `pids_limit: 256` so a leak cannot exhaust the host.
 
 ### 2.1 Reverb is not published to the host
 
@@ -102,10 +102,11 @@ services:
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
     volumes: [ "${DATA_PATH:-./data}/redis:/data" ]
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 3s
       retries: 5
+      start_period: 30s
     networks: [arguesecure]
 
 networks:
@@ -348,7 +349,7 @@ Mail counts as on only after **Send test email** has delivered a message with th
 `docker/entrypoint.sh` runs in every PHP container before its command (`supervisord`, `reverb:start`, `queue:work`, `schedule:work`):
 
 1. Recreate the `storage/` skeleton (`storage/app/private`, `storage/app/public`, `storage/framework/{cache/data,sessions,views}`, `storage/logs`, `bootstrap/cache`). The compose bind mount hides what the image put in `storage/`, and on a first boot the host directory is empty.
-2. Wait for `db` and `redis` to accept TCP connections (30 tries, 2 s apart, then exit 1). The compose health checks make this mostly redundant, but it also covers containers started on their own.
+2. Wait for `db` and `redis` to accept TCP connections (30 tries, 2 s apart, then exit 1), then until Redis stops answering PING with `-LOADING` (60 tries, 2 s apart). The compose health checks make this mostly redundant, but it also covers containers started on their own.
 3. **If `storage/app/config/app.key` does not exist, generate it.** It holds the application key (`artisan key:generate --show`) and a random `REVERB_APP_ID`, `REVERB_APP_KEY` and `REVERB_APP_SECRET`. The four containers share the file through the storage volume and can start concurrently, so each writes to a unique `mktemp` file and swaps it into place with an atomic `mv -n`; one writer wins and the others read the finished file. The log line names the file and says that losing it invalidates every encrypted cookie and session.
 4. Export `APP_KEY` and the three `REVERB_*` values from that file, after checking that each is non-empty and a single line. A malformed file stops the container with a message; deleting the file and restarting the stack regenerates it, at the cost of existing sessions and encrypted cookies. Because the file is the source, `APP_KEY` and `REVERB_APP_*` in `.env` are not used by the containers; leave them empty.
 5. **Only if `RUN_MIGRATIONS=true`** (set on `app` only, so four containers do not race): `php artisan migrate --force`, `php artisan db:seed --class='Database\Seeders\SystemScaleSeeder' --force` (the built-in system scales, idempotent), `config:cache`, `route:cache`, `view:cache`, `event:cache`, and `storage:link`.

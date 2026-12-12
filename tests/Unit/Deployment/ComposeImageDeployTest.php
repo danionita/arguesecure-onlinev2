@@ -91,3 +91,29 @@ test('the deploy-only file is the full file minus everything that builds', funct
     expect($deploy['networks'])->toEqual($full['networks'])
         ->and($deploy['x-arguesecure-image'])->toEqual($full['x-arguesecure-image']);
 });
+
+test('services that run artisan as PID 1 have an init, and the scheduler a pids cap', function () {
+    // schedule:work forks a child every minute; with no init at PID 1 nothing
+    // reaped them (1,379 zombies in 23 hours), until no process could start.
+    foreach (['docker-compose.yml', 'docker-compose.deploy.yml'] as $file) {
+        $services = Yaml::parseFile(dirname(__DIR__, 3).'/'.$file)['services'];
+
+        foreach (['reverb', 'queue', 'scheduler'] as $name) {
+            expect($services[$name]['init'] ?? null)->toBeTrue("{$file}: {$name}");
+        }
+        expect($services['scheduler']['pids_limit'] ?? null)->toBe(256, $file);
+    }
+});
+
+test('Redis is healthy only when it answers PONG, not while it answers LOADING', function () {
+    foreach (['docker-compose.yml', 'docker-compose.deploy.yml'] as $file) {
+        $services = Yaml::parseFile(dirname(__DIR__, 3).'/'.$file)['services'];
+
+        expect($services['redis']['healthcheck']['test'] ?? null)
+            ->toBe(['CMD-SHELL', 'redis-cli ping | grep -q PONG'], $file);
+
+        foreach (['app', 'reverb', 'queue', 'scheduler'] as $name) {
+            expect($services[$name]['depends_on']['redis']['condition'] ?? null)->toBe('service_healthy', "{$file}: {$name}");
+        }
+    }
+});

@@ -991,7 +991,7 @@ const reductionLabel = computed(
              is accepted by hand. -->
         <div
             v-if="assistantAsking || assistantError || assistantItems"
-            class="mt-2 ml-[3.75rem]"
+            class="mt-2 ml-8"
         >
             <AssistantPanel
                 :asking="assistantAsking"
@@ -1012,7 +1012,7 @@ const reductionLabel = computed(
 
         <!-- 2.5.1: add from a template. Stays open until Done, so several
              can be taken in a row. -->
-        <div v-if="templateOpen" class="mt-2 ml-[3.75rem]">
+        <div v-if="templateOpen" class="mt-2 ml-8">
             <TemplatePicker
                 mode="multi"
                 :child-type="templateChildType"
