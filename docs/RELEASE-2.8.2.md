@@ -11,6 +11,7 @@ A steadier tree and shorter suggestion panels, plus security updates to Laravel 
 
 - **Laravel is updated to 12.75.0**, with its patch-level dependencies, to fix two published advisories: a validation bypass with empty array keys (GHSA-cq3g-fj94-c8p3) and a denial of service through a crafted JSON request body (GHSA-8h64-cpq2-9h2g).
 - **Symfony components are updated to 7.4.24** (and related patch releases), fixing five published advisories (CVE-2026-133743, CVE-2026-133746, CVE-2026-133751, CVE-2026-133754 and CVE-2026-133755).
+- **Further Laravel, Guzzle and Pint patch updates** (Laravel 12.77.0, Guzzle 7.18.0, Pint 1.32.3) fix eight more advisories published while this release was being prepared: operator injection in `whereRelation()` and `wherePivot()`, several `X-Forwarded-Prefix` handling issues behind a trusted proxy, memory exhaustion in validation message formatting, an open-redirect bypass, a header-parsing issue in Guzzle, and an arbitrary file write in the Pint development tool.
 - **A build tool dependency (`cross-spawn`) is updated to 7.1.2** for GHSA-ghv9-86vm-4v8m. It is used only while building the frontend and is not part of the running application.
 
 ## Operations
